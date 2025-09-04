@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>El Patito Modosito — Lista de precios</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif; }
+    body { margin: 0; background: #fffbea; color: #111; }
+    header { padding: 24px 16px; background: linear-gradient(90deg, #000, #d32f2f); color: #fff; text-align: center; }
+    header h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: .3px; text-shadow: 1px 1px 3px #000; }
+    header p { margin: 0; opacity: .9; }
+    .btn-chat { background: linear-gradient(45deg, #25d366, #128c7e); color: #fff; padding: 12px 20px; border-radius: 50px; border: none; font-size: 16px; cursor: pointer; text-decoration: none; display: inline-block; transition: all .3s ease; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+    .btn-chat:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+    .btn-chat-email { background: linear-gradient(45deg, #d32f2f, #ffeb3b); margin-left: 10px; }
+    .btn-chat-floating { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+    .wrap { max-width: 1000px; margin: 24px auto; padding: 0 16px 32px; }
+    .card { background: #fff; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 16px; border-top: 6px solid #fdd835; transition: all .3s ease; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+    input[type="search"] { flex: 1; min-width: 220px; padding: 10px 12px; border-radius: 12px; border: 1px solid #d32f2f; font-size: 14px; transition: all .2s; }
+    input[type="search"]:focus { border-color: #fdd835; outline: none; box-shadow: 0 0 6px #fdd835; }
+    .btn { background: linear-gradient(45deg, #d32f2f, #ffeb3b); color: #fff; padding: 8px 14px; border-radius: 8px; border: none; font-size: 14px; cursor: pointer; transition: all .3s ease; }
+    .btn:hover { background: linear-gradient(45deg, #000, #d32f2f); transform: scale(1.05); }
+    table { width: 100%; border-collapse: collapse; transition: all .3s ease; }
+    th, td { text-align: left; padding: 12px; font-size: 14px; }
+    thead th { position: sticky; top: 0; background: #fdd835; border-bottom: 2px solid #d32f2f; cursor: pointer; user-select: none; color: #000; transition: all .2s; }
+    thead th:hover { background: #d32f2f; color: #fff; }
+    tbody tr { border-bottom: 1px dashed #eee; transition: all .2s; }
+    tbody tr:hover { background: #fff3cd; transform: scale(1.01); }
+    .price { font-variant-numeric: tabular-nums; font-weight: 600; color: #d32f2f; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid #d32f2f; background: #fff3cd; color: #000; }
+    footer { margin-top: 16px; font-size: 13px; color: #333; text-align: center; padding: 20px 10px; background: #fdd835; border-top: 3px solid #d32f2f; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Lista de precios — El Patito Modosito</h1>
+    <p>Precios vigentes de tazas y accesorios.</p>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="Filtrar por producto, modalidad o condición…" />
+        <button class="btn" onclick="printTable()">🖨️ Imprimir</button>
+        <button class="btn" onclick="exportCSV()">⬇️ Exportar CSV</button>
+        <span class="badge" title="Registros totales"><strong id="count">0</strong> ítems</span>
+      </div>
+
+      <table id="tabla">
+        <thead>
+          <tr>
+            <th data-key="producto">Producto</th>
+            <th data-key="modalidad">Modalidad</th>
+            <th data-key="precio">Precio (MXN)</th>
+            <th data-key="condicion">Condición</th>
+            <th data-key="nota">Nota</th>
+          </tr>
+        </thead>
+        <tbody>
+        </tbody>
+      </table>
+
+      <footer>
+        Última actualización manual: <span id="today"></span>
+      </footer>
+    </section>
+  </main>
+
+  <div class="btn-chat-floating">
+    <a href="https://wa.me/525549308653?text=Hola%20quiero%20informes%20sobre%20las%20tazas" target="_blank" class="btn-chat">💬 WhatsApp</a>
+    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=humbertosotobenitez84@gmail.com&su=Consulta%20sobre%20tazas" target="_blank" class="btn-chat btn-chat-email">📧 Gmail</a>
+  </div>
+
+  <footer>
+    © 2025 El Patito Modosito — Humberto Soto Benítez | WhatsApp: 5549308653 | Correo: humbertosotobenitez84@gmail.com<br>
+    Todos los derechos reservados.
+  </footer>
+
+  <script>
+    const DATA = [
+      { producto: "Taza mágica", modalidad: "Unidad", precio: 110, condicion: "—", nota: "Precio por pieza" },
+      { producto: "Taza mágica", modalidad: "Mayoreo", precio: 95, condicion: "A partir de 12 piezas", nota: "" },
+      { producto: "Taza sola (blanca)", modalidad: "Unidad", precio: 65, condicion: "—", nota: "Sin personalizar" },
+      { producto: "Caja", modalidad: "Unidad", precio: 30, condicion: "—", nota: "" },
+      { producto: "Caja personalizada", modalidad: "Mayoreo", precio: 45, condicion: "—", nota: "Precio de mayoreo, mínimo no especificado" },
+      { producto: "Taza personalizada", modalidad: "Unidad", precio: 110, condicion: "—", nota: "Incluye personalización" },
+      { producto: "Taza mágica", modalidad: "Mayoreo", precio: 90, condicion: "—", nota: "Otra opción de mayoreo (mínimo no especificado)" },
+      { producto: "Taza blanca", modalidad: "Mayoreo", precio: 45, condicion: "A partir de 36 piezas", nota: "" },
+      { producto: "Taza mágica", modalidad: "Mayoreo (2ª opción)", precio: 100, condicion: "—", nota: "Segunda opción de mayoreo (mínimo no especificado)" },
+      { producto: "Taza blanca", modalidad: "Mayoreo", precio: 45, condicion: "A partir de 50 a partir de 12 piezas", nota: "Texto original conservado para aclaración" },
+    ];
+
+    const tbody = document.querySelector('#tabla tbody');
+    const countEl = document.getElementById('count');
+    const q = document.getElementById('q');
+    const todayEl = document.getElementById('today');
+
+    function render(rows) {
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.producto}</td>
+          <td>${r.modalidad}</td>
+          <td class="price">$ ${Number(r.precio).toFixed(2)}</td>
+          <td>${r.condicion}</td>
+          <td>${r.nota || ''}</td>
+        </tr>
+      `).join('');
+      countEl.textContent = rows.length;
+    }
+
+    function normalize(s) { return (s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+
+    q.addEventListener('input', () => {
+      const term = normalize(q.value);
+      const filtered = DATA.filter(r => {
+        const blob = `${r.producto} ${r.modalidad} ${r.precio} ${r.condicion} ${r.nota}`;
+        return normalize(blob).includes(term);
+      });
+      render(filtered);
+    });
+
+    let sortState = { key: null, dir: 1 };
+    document.querySelectorAll('th[data-key]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.getAttribute('data-key');
+        sortState.dir = sortState.key === key ? -sortState.dir : 1;
+        sortState.key = key;
+        const rows = [...DATA].sort((a,b) => {
+          const A = (a[key] ?? '').toString();
+          const B = (b[key] ?? '').toString();
+          if (key === 'precio') return (parseFloat(a[key]) - parseFloat(b[key])) * sortState.dir;
+          return A.localeCompare(B, 'es', { numeric: true }) * sortState.dir;
+        });
+        render(rows);
+      });
+    });
+
+    function printTable() {
+      window.print();
+    }
+
+    function exportCSV() {
+      const header = ["Producto","Modalidad","Precio","Condición","Nota"];
+      const rows = DATA.map(r => [r.producto, r.modalidad, r.precio, r.condicion, r.nota]);
+      const csvContent = [header, ...rows].map(e => e.map(x => '"'+(x||'')+'"').join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", "lista_precios.csv");
+      link.click();
+    }
+
+    render(DATA);
+    todayEl.textContent = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+  </script>
+</body>
+</html>
